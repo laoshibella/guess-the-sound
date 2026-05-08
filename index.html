@@ -3,20 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daily Sound Challenge</title>
+    <title>Daily Sound Challenge (5-Second Version)</title>
     <style>
         :root {
             --bg-color: #fef9f3;
             --card-color: #ffffff;
             --accent-mint: #e0f2f1;
             --accent-peach: #fff0eb;
-            --accent-lavender: #f3e5f5;
             --text-color: #5d5d5d;
-            --button-hover: #d1e7e6;
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Segoe UI', sans-serif;
             background-color: var(--bg-color);
             color: var(--text-color);
             display: flex;
@@ -28,90 +26,92 @@
 
         #game-container {
             width: 90%;
-            max-width: 900px;
+            max-width: 850px;
             background: var(--card-color);
-            padding: 40px;
-            border-radius: 25px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            padding: 50px;
+            border-radius: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.03);
             display: flex;
-            flex-direction: row;
-            gap: 40px;
-            align-items: center;
+            gap: 50px;
+            position: relative;
+            overflow: hidden;
         }
 
         .left-panel {
             flex: 1;
             text-align: center;
-            border-right: 2px solid var(--bg-color);
-            padding-right: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
         }
 
         .right-panel {
             flex: 1;
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
+            grid-template-columns: 1fr;
+            gap: 12px;
         }
 
         .play-btn {
             background-color: var(--accent-mint);
             border: none;
-            padding: 30px 50px;
+            width: 120px;
+            height: 120px;
             border-radius: 50%;
             cursor: pointer;
-            font-size: 40px;
-            transition: transform 0.2s, background-color 0.2s;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            font-size: 50px;
+            transition: all 0.3s;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
-        .play-btn:hover {
-            transform: scale(1.05);
-            background-color: var(--button-hover);
+        /* Animation while sound plays */
+        .playing {
+            animation: pulse 1s infinite;
+            background-color: #b2dfdb;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0px rgba(178, 223, 219, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(178, 223, 219, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0px rgba(178, 223, 219, 0); }
         }
 
         .option-btn {
             background-color: var(--accent-peach);
             border: 2px solid transparent;
-            padding: 20px;
-            border-radius: 15px;
+            padding: 18px;
+            border-radius: 12px;
             cursor: pointer;
-            font-size: 16px;
-            font-weight: 600;
+            font-size: 17px;
+            font-weight: 500;
             color: var(--text-color);
-            transition: all 0.2s;
+            transition: 0.2s;
         }
 
         .option-btn:hover {
-            border-color: #ffccbc;
-            background-color: #ffe0d6;
-        }
-
-        #score-board {
-            margin-top: 20px;
-            font-weight: bold;
-            color: #aaa;
+            background-color: #ffd8cc;
+            transform: translateY(-2px);
         }
 
         .progress-bar {
-            width: 100%;
-            height: 10px;
-            background: #eee;
-            border-radius: 5px;
-            margin-bottom: 20px;
             position: absolute;
-            top: 0;
-            left: 0;
+            top: 0; left: 0;
+            width: 100%; height: 8px;
+            background: #f0f0f0;
         }
 
         #progress-inner {
             height: 100%;
-            background: var(--accent-mint);
+            background: #80cbc4;
             width: 0%;
-            transition: width 0.3s;
+            transition: width 0.4s;
         }
 
-        h2 { margin-bottom: 10px; font-size: 1.5rem; }
-        p { margin-bottom: 30px; color: #888; }
+        #score-text { margin-top: 15px; font-size: 14px; opacity: 0.6; }
     </style>
 </head>
 <body>
@@ -120,32 +120,26 @@
     <div class="progress-bar"><div id="progress-inner"></div></div>
     
     <div class="left-panel">
-        <h2 id="question-title">Sound Challenge</h2>
-        <p id="question-count">Question 1 of 30</p>
-        <button class="play-btn" onclick="playSound()">🔊</button>
-        <div id="score-board">Correct: 0</div>
+        <h3 id="question-count">Question 1/30</h3>
+        <button id="speaker-icon" class="play-btn" onclick="playSound()">🔊</button>
+        <p id="score-text">Correct: 0/30</p>
     </div>
 
     <div class="right-panel" id="options-container">
-        <!-- Buttons generated by JS -->
+        <!-- Buttons injected here -->
     </div>
 </div>
 
 <script>
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    
-    const soundData = [
-        { name: "Alarm Clock", type: "beep", options: ["Bird Chirping", "Alarm Clock", "Rain", "Drumming"] },
-        { name: "Doorbell", type: "dingdong", options: ["Telephone", "Doorbell", "Car Horn", "Whistle"] },
-        { name: "Telephone", type: "ring", options: ["Telephone", "Cat Meow", "Vacuum", "Thunder"] },
-        { name: "Emergency Siren", type: "siren", options: ["Bee Buzzing", "Police Siren", "Wind", "Applause"] },
-        { name: "Heartbeat", type: "thump", options: ["Drum", "Heartbeat", "Walking", "Hammering"] },
-        // ... (Logic repeats for 30 rounds)
-    ];
+    let currentRound = 0;
+    let score = 0;
+    let isPlaying = false;
 
-    // Generate 30 rounds programmatically for the demo
-    const soundTypes = ["Alarm Clock", "Doorbell", "Telephone", "Siren", "Knocking", "Keyboard Typing", "Water Dripping", "Car Horn", "Bird Chirping", "Dog Barking"];
+    const soundTypes = ["Alarm Clock", "Doorbell", "Telephone", "Emergency Siren", "Keyboard Typing", "Rainfall", "Car Horn", "Bird Chirping", "Dog Barking", "Vacuum Cleaner"];
     const fullGameData = [];
+
+    // Create 30 questions
     for(let i=0; i<30; i++) {
         let correct = soundTypes[i % soundTypes.length];
         let others = soundTypes.filter(s => s !== correct).sort(() => 0.5 - Math.random()).slice(0, 3);
@@ -155,16 +149,13 @@
         });
     }
 
-    let currentRound = 0;
-    let score = 0;
-
     function initRound() {
         if(currentRound >= 30) {
-            document.getElementById('game-container').innerHTML = `<h1>🎉 Finished! Score: ${score}/30</h1>`;
+            document.getElementById('game-container').innerHTML = `<div style="text-align:center; width:100%;"><h2>Great job!</h2><h1>Final Score: ${score}/30</h1><button onclick="location.reload()" class="option-btn">Play Again</button></div>`;
             return;
         }
         
-        document.getElementById('question-count').innerText = `Question ${currentRound + 1} of 30`;
+        document.getElementById('question-count').innerText = `Question ${currentRound + 1}/30`;
         document.getElementById('progress-inner').style.width = `${(currentRound / 30) * 100}%`;
         
         const container = document.getElementById('options-container');
@@ -180,40 +171,59 @@
     }
 
     function playSound() {
+        if (isPlaying) return;
+        isPlaying = true;
+        
         const type = fullGameData[currentRound].name;
+        const btn = document.getElementById('speaker-icon');
+        btn.classList.add('playing');
+
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         
         osc.connect(gain);
         gain.connect(audioCtx.destination);
 
-        // Simple procedural sounds
-        if(type === "Alarm Clock") {
-            osc.type = 'square';
-            osc.frequency.setValueAtTime(880, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
-            osc.start(); osc.stop(audioCtx.currentTime + 0.5);
-        } else if (type === "Doorbell") {
-            osc.frequency.setValueAtTime(660, audioCtx.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(440, audioCtx.currentTime + 0.5);
-            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1);
-            osc.start(); osc.stop(audioCtx.currentTime + 1);
+        // Sound Logic set to 5 seconds
+        const duration = 5.0; 
+        
+        if(type === "Emergency Siren") {
+            osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+            osc.frequency.linearRampToValueAtTime(880, audioCtx.currentTime + 1);
+            osc.frequency.linearRampToValueAtTime(440, audioCtx.currentTime + 2);
+            osc.frequency.linearRampToValueAtTime(880, audioCtx.currentTime + 3);
+            osc.frequency.linearRampToValueAtTime(440, audioCtx.currentTime + 4);
+            osc.frequency.linearRampToValueAtTime(880, audioCtx.currentTime + 5);
+        } else if(type === "Alarm Clock") {
+            // Pulsing beeps for 5 seconds
+            for(let i=0; i<5; i++) {
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime + i);
+                gain.gain.setValueAtTime(0, audioCtx.currentTime + i + 0.5);
+            }
+            osc.frequency.setValueAtTime(1000, audioCtx.currentTime);
         } else {
-            // Default "Ping" for other sounds in this demo
-            osc.frequency.setValueAtTime(440 + (currentRound * 20), audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
-            osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+            // General sustained sound
+            osc.frequency.setValueAtTime(300 + (currentRound * 10), audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
         }
+
+        // Gradual fade out at the very end of 5 seconds
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+
+        setTimeout(() => {
+            btn.classList.remove('playing');
+            isPlaying = false;
+        }, duration * 1000);
     }
 
     function checkAnswer(selected) {
         if(selected === fullGameData[currentRound].name) {
             score++;
-            alert("Correct! ✨");
-        } else {
-            alert("Oops! That was " + fullGameData[currentRound].name);
         }
-        document.getElementById('score-board').innerText = `Correct: ${score}`;
+        document.getElementById('score-text').innerText = `Correct: ${score}/30`;
         currentRound++;
         initRound();
     }
